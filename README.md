@@ -1,8 +1,22 @@
-# Face SDK
+<div align="center">
 
-**Version 1.0.0 · API 1 · Windows and Linux x86-64**
+<img src="https://github.com/user-attachments/assets/68c41b0f-2298-420b-b847-31165faaa502" alt="QazSmartVision.ai" width="480">
 
-Face SDK detects faces and landmarks, extracts and compares recognition templates, and evaluates liveness, deepfake scores, face quality, age, gender and appearance attributes. Each package includes a C API for C/C++, a Python wrapper, an HTTP service and browser demos.
+# Face SDK — Windows & Linux
+
+**Face detection, passive liveness and face recognition for Windows and Linux.**<br>
+Run deepfake detection, face quality checks and attribute analysis locally on a CPU or NVIDIA GPU.
+
+![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
+![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-24292F?logo=linux&logoColor=white)
+![SDK 1.0.0](https://img.shields.io/badge/SDK-1.0.0-blue)
+![API 1](https://img.shields.io/badge/API-1-success)
+
+[Downloads and guides](#downloads-and-guides) · [Getting started](#getting-started) · [Windows](#windows) · [Linux](#linux)
+
+</div>
+
+Each package includes a C API for C/C++, a Python wrapper, an HTTP service and browser demos. The SDK detects facial landmarks, extracts and compares recognition templates, and estimates age, gender and appearance attributes.
 
 ## Downloads and guides
 
@@ -48,7 +62,3 @@ After activation, run the self-test.
 ```bash
 ./bin/qsv_demo --self-test
 ```
-
-## Documentation
-
-Open `docs/index.html` in the extracted package for the offline API reference. Each platform guide also includes integration examples, parallel inference instructions, benchmarks and troubleshooting.
