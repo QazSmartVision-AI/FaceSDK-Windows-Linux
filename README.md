@@ -18,6 +18,18 @@ Run deepfake detection, face quality checks and attribute analysis locally on a 
 
 Each package includes a C API for C/C++, a Python wrapper, an HTTP service and browser demos. The SDK detects facial landmarks, extracts and compares recognition templates, and estimates age, gender and appearance attributes.
 
+## Demo
+
+**[Try the live demo](https://web.qazsmartvision.com/)** in your browser, or read the [online API documentation](https://web.qazsmartvision.com/docs/index.html).
+
+| Analyze Image | Compare Images | 1:N Search |
+|:---:|:---:|:---:|
+| [![Analyze Image tab showing a detected face with liveness, deepfake, age, gender and attribute results](https://github.com/user-attachments/assets/a23d54e1-4f95-4f22-9cfe-d7d5394573df)](https://github.com/user-attachments/assets/a23d54e1-4f95-4f22-9cfe-d7d5394573df) | [![Compare Images tab showing two photos of the same person with a similarity score of 86.68% and a Match result](https://github.com/user-attachments/assets/144fc1a4-ce93-486c-90ab-3ade20823b30)](https://github.com/user-attachments/assets/144fc1a4-ce93-486c-90ab-3ade20823b30) | [![1:N Search tab showing two faces matched against enrolled people](https://github.com/user-attachments/assets/2cfd7b19-2674-4548-a16c-f1ffc8bebc0b)](https://github.com/user-attachments/assets/2cfd7b19-2674-4548-a16c-f1ffc8bebc0b) |
+| Face landmarks, liveness, deepfake, age, gender and attributes | Matching between faces in two photos | Enrollment and search in a face gallery |
+
+The live demo processes uploaded photos on our server and does not save them. Upload only photos you have permission to use. The SDK runs on your own computer, and the demos in the download packages process photos locally by default.
+
+
 ## Downloads and guides
 
 Choose **CPU** for inference without a dedicated GPU. Choose **GPU** for a supported NVIDIA GPU with a compatible driver. Check the platform guide for runtime requirements before downloading.
