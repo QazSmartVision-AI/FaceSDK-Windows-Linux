@@ -1,12 +1,29 @@
 # Face SDK-Linux(CPU)
 
-Version **1.0.0** uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
+Version **1.1.0** uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
 
-Applications can call the C API from C/C++, use the Python wrapper, or send images to the supplied Flask HTTP service. A browser demo is available in Python and C++.
+Applications can call the C API from C/C++, use the Python wrapper, or send images to the supplied Flask HTTP service. The C# desktop demo calls the native library directly. Browser demos are available in Python and C++.
 
 Detection returns a rectangle and five original-image landmark points for each face. Use the header, compiled library and Python wrapper from the same SDK package. CPU and GPU recognition features are different and require separate enrollment.
 
 Detect once and pass the complete returned face result to extraction, age and gender. The CPU SDK uses the face rectangle and computes alignment internally. Rectangle-only inputs remain supported. Quality and attributes retain their own processing. Request quality separately.
+
+## Start a demo
+
+Run a launcher from the package root, or double-click it and choose **Run in Terminal** if your file manager offers that option.
+
+| Launcher | Opens |
+|---|---|
+| `./Start_CPP_Demo.sh` | C++ browser demo with multi-face comparison and 1:N search on port 8765 |
+| `./Start_CSharp_Demo.sh` | C# desktop demo with the same analysis, comparison and search tools |
+| `./Start_Python_Demo.sh` | Python browser demo on port 8767 using the same interface as C++ |
+| `./Start_Web_API.sh` | Web API and request examples on port 8766 |
+
+Each launcher checks the CPU runtime. For a package without bundled runtime libraries, set `SDK_HOME` to the matching installation or accept the prompt to install under `~/.local/opt/qsv/facesdk-cpu/1.1.0`. The Python and Web API launchers look for the pinned packages in a local virtual environment, the per-user demo environment and the current Python environment. They ask before creating or updating a per-user environment. If Python includes `venv` without `ensurepip`, the launcher downloads a checksum-verified pip wheel into the demo environment. For manual setup, install `python3-venv`. Install `python3-tk` for the license dialog. If Tk is unavailable, Zenity provides a simpler file picker.
+
+The four demos try `QSV_LICENSE_FILE` first and then the remembered path. If neither works, **Face SDK Activation** opens. Copy the machine ID if needed, browse for a license file and choose **Activate**. After successful activation, all four demos automatically share the selected file path. Only the path is saved. To forget it, delete `QazSmartVision/FaceSDK/LinuxCPU/license-path.txt` under `XDG_CONFIG_HOME` (default `~/.config`). Use `--activate` to select a different file. **Cancel** exits the demo.
+
+Use `--check-only` to verify dependencies without installing packages, activating or starting the demo. Browser launchers accept `--port NUMBER` and `--no-browser`. The latter requires an existing license and skips interactive prompts. Stop a browser server with Ctrl+C in its terminal.
 
 ## Documentation
 
@@ -14,6 +31,7 @@ Open **[docs/index.html](docs/index.html)** in a browser. The guide works offlin
 
 | Start here | What you will learn |
 |---|---|
+| [C# desktop demo](#run-the-c-desktop-demo) | Verify two photos or search a temporary face gallery. |
 | [Getting started](docs/index.html) | Requirements and the first steps to use the SDK. |
 | [Initialization and release](docs/lifecycle.html) | Start the SDK, reuse it across images, and release it safely. |
 | [Images and configuration](docs/images.html) | Load an image and choose the startup settings. |
@@ -24,9 +42,9 @@ Open **[docs/index.html](docs/index.html)** in a browser. The guide works offlin
 | [Liveness and deepfake](docs/liveness.html) | Obtain the two scores and understand their direction. |
 | [Errors](docs/errors.html) | Check status codes and read error messages. |
 | [Parallel inference on Linux](#parallel-inference-on-linux) | Run independent calls on one handle in C++ or Python. |
-| [CPU benchmark results](#cpu-benchmark-results) | Compare sequential and parallel latency. |
+| [CPU benchmark results](#cpu-benchmark-results) | See median and p95 latency for each operation. |
 | [Complete examples](docs/examples.html) | Copy and run C++ or Python integration programs. |
-| [Flask API and Gradio](docs/web-api.html) | Start the HTTP service or browser demo. |
+| [Web API](docs/web-api.html) | Start the HTTP service or browser demo. |
 
 The [complete Markdown API reference](docs/API_REFERENCE.md) is also included. Editable Markdown sources are provided beside each HTML topic page.
 
@@ -40,23 +58,23 @@ From the extracted package directory, run
 bash install_runtime.sh
 ```
 
-The default destination is `/opt/qsv/facesdk-cpu/1.0.0`. Writing there normally requires administrator approval. APT installs missing system dependencies, including OpenCV 4.6.0 and OpenSSL 3. The installer copies the native SDK, demos, web interface and models into the destination. It creates `runtime/` there with the downloaded libraries, notices and local copies of OpenCV core, image processing and image codecs, OpenSSL Crypto, libstdc++ and libgcc. Ubuntu manages the loader, glibc and indirect dependencies.
+The default destination is `/opt/qsv/facesdk-cpu/1.1.0`. Writing there normally requires administrator approval. APT installs missing system dependencies, including OpenCV 4.6.0 and OpenSSL 3. The installer copies the native SDK, demos, web interface and models into the destination. It creates `runtime/` there with the downloaded libraries, notices and local copies of OpenCV core, image processing and image codecs, OpenSSL Crypto, libstdc++ and libgcc. Ubuntu manages the loader, glibc and indirect dependencies.
 
 To use a directory under your own account, run this instead. APT may still require administrator approval.
 
 ```bash
-bash install_runtime.sh --prefix "$HOME/.local/opt/qsv/facesdk-cpu/1.0.0"
+bash install_runtime.sh --prefix "$HOME/.local/opt/qsv/facesdk-cpu/1.1.0"
 ```
 
 You can check the package and installation offline. The first command verifies the 13 shipped binary and model entries. The second verifies all 25 installed entries, the six local libraries in `system.sha256` and their dependencies. Neither check needs a license.
 
 ```bash
 bash install_runtime.sh --check-only
-SDK_HOME=/opt/qsv/facesdk-cpu/1.0.0
+export SDK_HOME=/opt/qsv/facesdk-cpu/1.1.0
 bash "$SDK_HOME/install_runtime.sh" --check-only
 ```
 
-Set `SDK_HOME` to your chosen prefix if you used a custom destination. Run the installed CLI as `"$SDK_HOME/bin/qsv_demo"`. After system library updates, rerun the original installer to refresh the local copies.
+Set `SDK_HOME` to your chosen prefix if you used a custom destination. Run the installed CLI as `"$SDK_HOME/bin/cpp/qsv_demo"`. After system library updates, rerun the original installer to refresh the local copies.
 
 The examples below use the extracted package, which contains the headers, sample source and Python wrapper. To run them, point the current shell at the installed runtime first.
 
@@ -66,12 +84,32 @@ export LD_LIBRARY_PATH="$SDK_HOME/runtime${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 ## License activation
 
-Contact your SDK provider to obtain a license file. If your license is tied
-to a specific machine, run the following command from the SDK distribution
-directory on that machine and send the printed ID to your provider.
+Each license is tied to one machine. Copy the Machine ID from the activation dialog to obtain your license.
+
+### Get a license
+
+On the machine that will run the SDK, launch `./Start_CPP_Demo.sh --activate` or use another [demo launcher](#start-a-demo). Click **Copy** next to **Machine ID**.
+
+**Free 30-day trial (self-service)**
+
+1. Visit [lic.qazsmartvision.com](https://lic.qazsmartvision.com/). Register with your company name and work email, then sign in with the code sent to your inbox.
+2. Under **SDK**, select **Face SDK**.
+3. Under **Operating system**, select **Linux**.
+4. Paste the ID you copied from the activation dialog into **Machine ID**.
+5. Click **Generate trial license** and download the `.txt` file. You can use it directly without renaming it.
+
+**Perpetual license (paid).** For a longer term or a perpetual license, email [info@qazsmartvision.com](mailto:info@qazsmartvision.com). Include your company name, the Linux CPU edition, the Machine ID and the license term you need.
+
+### Activate a demo
+
+Save the downloaded file on this computer. In **Face SDK Activation**, click **Browse**, select the file and click **Activate**. All four Linux CPU demos share the path automatically. Keep the file in place. Use `./Start_Python_Demo.sh --activate` to change the file or copy the machine ID again.
+
+### Get the machine ID in a terminal
+
+Run this command from the installed SDK directory before activation.
 
 ```bash
-./bin/qsv_demo --machine-id
+./bin/cpp/qsv_demo --machine-id
 ```
 
 ### Get the machine ID in C
@@ -151,13 +189,13 @@ place. Initialization and processing reject missing or expired licenses.
 
 ### Use the demos or the Python binding
 
-The native and Python demos read the signed file from `QSV_LICENSE_FILE`.
+The command-line examples read the signed file from `QSV_LICENSE_FILE`.
 The same setting supplies the license for the installed CPU self-test run by
 `build_ubuntu.sh`.
 
 ```bash
-export QSV_LICENSE_FILE=/absolute/path/to/customer.qsvl
-./bin/qsv_demo --self-test
+export QSV_LICENSE_FILE=/absolute/path/to/customer.txt
+./bin/cpp/qsv_demo --self-test
 ```
 
 To call both functions directly in Python:
@@ -167,7 +205,7 @@ from pathlib import Path
 from qsv_facesdk import FaceSDK, qsv_activate_license, qsv_get_machine_id
 
 print(qsv_get_machine_id())
-qsv_activate_license(Path("/absolute/path/to/customer.qsvl").read_text(encoding="utf-8"))
+qsv_activate_license(Path("/absolute/path/to/customer.txt").read_text(encoding="utf-8"))
 with FaceSDK() as sdk:
     # Use sdk to process images.
     pass
@@ -191,30 +229,62 @@ The installer creates the runtime directory at the installation destination. Kee
 
 ```text
 FaceSDK-Linux-CPU/
+  Start_*.sh                 Four demo launchers
+  demo/launchers/            Shared startup checks
+  demo/web_api/              Web API server and local interface
   install_runtime.sh         Verify files and download the CPU runtime
   runtime.sha256             SHA-256 checksums for binaries and models
   README.md
   THIRD_PARTY_NOTICES.md
+  licenses/raiw/             Third-party license for synthetic image scoring
   include/qsv_facesdk.h       Public C/C++ API
   lib/                       Shared SDK library and versioned symlinks
   models/                    SDK model files (.qsv)
-  bin/                       Compiled C++ demos
+  bin/cpp/                   Compiled C++ demos
+  bin/csharp/                C# desktop demo when prebuilt
+  demo/csharp/               C# project, interface assets and build script
   demo/cpp/                  C++ example source and CMake project
   demo/python/               Python wrapper, examples and web demo
-  demo/web/                  Assets for the C++ browser demo
+  demo/web/                  Shared interface for C++ and C#
   docs/index.html            Offline documentation entry page
 ```
 
 Copy the complete package to your computer. Do not rename model files or combine files from different releases. Leave the model path unset for normal use: the SDK finds the models in the package automatically.
 
-Run the following commands from the package folder. Before running a demo, set `QSV_LICENSE_FILE` to your signed license file as shown in [License activation](#license-activation).
+Run the following commands from the package folder. Before running a command-line example, set `QSV_LICENSE_FILE` to your signed license file as shown in [License activation](#license-activation).
+
+## Run the C# desktop demo
+
+Use a Linux x86-64 desktop with GTK 3, WebKitGTK 4.1 (2.40 or later) and the .NET 8 runtime. Building from source requires the .NET 8 SDK, which includes the runtime. On distributions with these APT packages, install them with `sudo apt install dotnet-sdk-8.0 libwebkit2gtk-4.1-0`. The desktop demo uses the system Python 3 and Tk for interactive activation. A valid `QSV_LICENSE_FILE` lets it start without Python.
+
+Run from the extracted package directory after installing the SDK runtime. Set `SDK_HOME` to the installation directory. Skip the build command if the executable is already present.
+
+```bash
+export QSV_LICENSE_FILE=/absolute/path/to/customer.txt
+bash demo/csharp/build.sh
+./bin/csharp/qsv_demo_csharp --sdk "$SDK_HOME"
+```
+
+If the prebuilt demo was installed with the runtime, run `"$SDK_HOME/bin/csharp/qsv_demo_csharp"` directly. Without `--sdk`, the demo finds the library and models relative to its executable.
+
+## Use the C++, C# and Python demos
+
+Select **API Documentation ↗** to open the offline guide without clearing the gallery. Choose a sample or upload a JPG, PNG, BMP or WebP file up to 10 MB. All three demos use the photos in `demo/web_api/samples` and process them locally. Keep this folder with the demo. Only faces at least 100 pixels wide and 100 pixels high are included.
+
+- **Analyze Image** runs automatically. Attributes, liveness, deepfake and quality start enabled. Change the checkboxes to rerun the selected checks. Expand each face for details and landmarks.
+- **Compare Images** compares every face in the reference photo with every face in the second photo. The initial pair runs immediately. After you change either image, the demo waits three seconds for further changes. This tab runs matching only.
+- **1:N Search** opens with a group photo. Choose **Enroll** for an individual face or **Enroll all** for the whole group. Each entry gets a thumbnail and an automatic ID such as `Person 001`. **Rename** adds an optional display name. Choose another image and select **Search** beside any face or **Search all** to see each face’s closest candidate, similarity and match decision. Expand **Other candidates** to see up to ten results in total per face.
+
+**Enroll** and **Enroll all** skip a face if its similarity to an enrolled face is at least 70%. The demo shows the existing thumbnail, ID and similarity. Group enrollment also checks against faces already accepted from that photo. Skipped faces do not consume IDs. **Clear all** restarts numbering at `Person 001`.
+
+The match threshold is 0.70. A closest candidate below that threshold is labeled **No Match**. Validate thresholds for your application. Use **Remove** to delete one entry or **Clear all** to empty the gallery. Enrollment stays in memory for the current tab or window only. Resetting, refreshing or closing it clears the gallery. Use photos you have permission to process.
 
 ## Run the Python example
 
 Create a Python environment and install the demo packages once:
 
 ```bash
-sudo apt install python3-venv python3-pip
+sudo apt install python3-venv python3-pip python3-tk
 python3 -m venv .venv
 .venv/bin/python -m pip install -r demo/python/requirements.txt
 ```
@@ -237,25 +307,21 @@ The [Python example](docs/examples.html#python-example) shows every step, includ
 
 ## Run the browser demo
 
-For the Python Gradio interface:
+The Python and C++ browser demos share the C# interface for analysis, comparison and gallery search. The separate [Web API](docs/web-api.html) accepts JSON with Base64 images or multipart file uploads. Each server listens on loopback and processes images in memory.
 
 ```bash
-.venv/bin/python demo/python/demo.py --gui
+./Start_Web_API.sh --no-browser
 ```
 
-This starts the Flask service at `http://127.0.0.1:8080` and opens the interface at `http://127.0.0.1:8765`. The addresses refer to your computer. The tabs are Face Recognition, Liveness & Deepfake, and Face Attributes.
-
-Keep the terminal open. Press Ctrl+C to stop both services. Closing the browser tab does not stop them. Use `--no-browser` if you want to open the printed address yourself. See the [web demo guide](docs/web-api.html) for other ports and a separately running Flask service.
-
-The prebuilt C++ browser demo is also available and does not require Python:
+In a second terminal, try one or both requests.
 
 ```bash
-./bin/qsv_demo_gui
+base=http://127.0.0.1:8766
+curl -sS "$base/analyze_image" -F image=@first.jpg -F quality=true
+curl -sS "$base/compare_2_image" -F image1=@first.jpg -F image2=@second.jpg
 ```
 
-Run one browser demo at a time on the default interface port, or choose different `--port` values.
-
-By default, image processing stays on this computer. Flask and the C++ demo process image requests in memory. Gradio temporarily stores uploads and previews and periodically removes old cached files. If you configure a different Flask server with `--api-url`, images are sent to that server. The supplied web servers are demonstration applications.
+Both endpoints exclude faces below 100 pixels in width or height. The comparison endpoint returns every remaining cross-image face pair.
 
 ## Build the C++ example
 
@@ -279,7 +345,7 @@ The executable is created in `demo/cpp/build`. This builds the example against t
 The existing command-line demos remain available:
 
 ```bash
-./bin/qsv_demo /absolute/path/to/face.jpg
+./bin/cpp/qsv_demo /absolute/path/to/face.jpg
 .venv/bin/python demo/python/demo.py /absolute/path/to/face.jpg
 ```
 
@@ -312,7 +378,7 @@ The [C++ example](demo/cpp/integration.cpp) and [Python example](demo/python/int
 3. Run attributes, quality, age and gender in sequence on the calling thread. These operations share a landmark model.
 4. Give each task separate output buffers. Keep the image and face unchanged until all tasks finish, then release the handle when you are done with it. In C and C++, read `qsv_get_last_error()` on the thread that received the error.
 
-**Thread limits.** With `0` or `1` (the default), calls on one handle run one at a time. Higher values allow independent calls to overlap. On Linux, the limit applies separately to the detector, template extractor and deepfake model. Other model sessions use one inference thread each.
+**Thread limits.** With `0` or `1` (the default), calls on one handle run one at a time. Higher values allow independent calls to overlap. On Linux, the limit applies separately to the detector, template extractor and each deepfake model. Other model sessions use one inference thread each.
 
 Liveness, attributes and quality can each run up to four models concurrently, even at the default setting. Total CPU use can exceed the configured thread count. For a service, measure latency and throughput under the expected request load.
 
@@ -433,7 +499,7 @@ g++ -std=c++17 -O2 -pthread -Iinclude -Idemo/cpp $(pkg-config --cflags opencv4) 
 ./parallel /path/to/probe.jpg /path/to/reference.jpg
 ```
 
-The [CPU benchmark](#cpu-benchmark-results) starts with a decoded probe image and a reference template in memory. Running the program above also includes startup, license activation, image decoding and reference extraction.
+The [CPU benchmark](#cpu-benchmark-results) reports individual operation times using a decoded image and a reference template in memory. Running the program above also includes startup, license activation, image decoding and reference extraction.
 
 ## API version
 
@@ -443,25 +509,21 @@ Keep the header, library, Python wrapper and model folder from the same SDK pack
 
 ## CPU benchmark results
 
-Face SDK 1.0.0 (API 1) ran on an AMD Ryzen 7 5800X with Ubuntu 24.04.2 LTS and OpenCV 4.6. The benchmark used one decoded 1024 × 1024 photo with one detected face, one SDK handle and `inference_threads = 4`. Each row reports native C API wall-clock time for 100 runs after 10 warm-up runs, with tracing disabled. The p95 is the 95th time when the 100 measurements are sorted from fastest to slowest.
+Face SDK 1.1.0 (API 1) ran on an AMD Ryzen 7 5800X with Ubuntu 24.04.2 LTS and OpenCV 4.6. The benchmark used one decoded 1024 × 1024 photo with one detected face, one SDK handle and `inference_threads = 4`. Each row reports native C API wall-clock time for 100 runs after 10 warm-up runs, with tracing disabled. The p95 is the 95th time when the 100 measurements are sorted from fastest to slowest.
 
 | Operation | Median (ms) | p95 (ms) |
 |---|---:|---:|
 | Face detection with five landmarks | 11.25 | 13.50 |
 | Template extraction using the detected face | 28.94 | 31.76 |
-| Liveness detection | 58.37 | 59.37 |
-| Deepfake detection | 32.11 | 34.12 |
+| Liveness detection | 128.44 | 132.65 |
+| Deepfake detection | 553.34 | 570.32 |
 | Appearance attributes | 18.29 | 21.89 |
 | Face quality | 8.43 | 9.31 |
 | Age estimation | 12.57 | 14.05 |
 | Gender estimation | 9.17 | 10.61 |
 | Similarity between two saved templates (CPU) | 0.00058 | 0.00059 |
-| **Full per-image sequence, parallel** | **122.39** | **135.64** |
-| **Full per-image sequence, sequential** | **184.91** | **189.68** |
 
-Both full sequences were timed directly with the same model settings. Each detected the face once, reused the detection for extraction and analysis, and compared the template with a reference already in memory. The [parallel sequence](#parallel-inference-on-linux) includes the time to schedule and join the tasks. The sequential run waited for each API call to finish before starting the next.
-
-Per-image times exclude image decoding, license activation and initialization. A single call to `qsv_initialize` after activation took **2.79 seconds**.
+Operation timings exclude image decoding, license activation and initialization.
 
 ## Troubleshooting
 
@@ -474,4 +536,6 @@ Per-image times exclude image decoding, license activation and initialization. A
 | Several faces are selected (`QSV_MULTIPLE_FACES`) | Detect faces first and pass the rectangle of the person you want to process. |
 | A demo port is already in use | Stop the earlier demo, or choose a different port. |
 
-Recognition, quality and liveness scores describe SDK outputs, not guaranteed probabilities. Validate matching and acceptance thresholds with data from your application. The SDK does not impose a liveness or deepfake decision threshold. Both browser demo sliders start at 0.50 with decisions disabled.
+Deepfake analysis combines the original face score with a second score for the full image. If either image dimension is below 256 pixels, the SDK returns the original score. Otherwise it returns the lower of the two real-face scores.
+
+Recognition, quality and liveness scores describe SDK outputs, not guaranteed probabilities. Validate matching and acceptance thresholds with data from your application. The SDK does not impose a liveness or deepfake decision threshold. The demos show **Live** for a liveness score of at least 50% and **Spoof** below it. They show **Real** for a real-face score of at least 50% and **Deepfake** below it. The percentages always show the live and real-face scores.
