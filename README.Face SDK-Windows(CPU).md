@@ -1,6 +1,8 @@
 # Face SDK-Windows(CPU)
 
-Version **1.1.0** uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
+The SDK uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
+
+All neural models run through the native OpenVINO CPU runtime. The Python demos call native inference and need no Python inference runtime.
 
 Applications can call the C API from C/C++, use the Python wrapper, or send images to the supplied Flask HTTP service. A browser demo is available in Python and C++.
 
@@ -268,11 +270,11 @@ The demo loads the package's native DLL and models. It reuses `demo/web/index.ht
 
 ### Try the C++, Python and C# demos
 
-Select **API Documentation ↗** in the header to open the offline SDK guide in your browser without clearing the gallery. Choose a sample or upload a photo. All three demos use the bundled photos in `demo/web_api/samples` and process them locally. Keep this folder with the demo. Only faces at least 100 pixels wide and 100 pixels high are included.
+Select **API Documentation Ã¢â€ â€”** in the header to open the offline SDK guide in your browser without clearing the gallery. Choose a sample or upload a photo. All three demos use the bundled photos in `demo/web_api/samples` and process them locally. Keep this folder with the demo. Only faces at least 100 pixels wide and 100 pixels high are included.
 
 - **Analyze Image** runs automatically. Attributes, liveness, deepfake and quality start enabled. Change the checkboxes to rerun the selected checks. Expand each face for details and landmarks.
 - **Compare Images** compares every face in the reference photo with every face in the second photo. The initial pair runs immediately. After you change either image, the demo waits three seconds for further changes. This tab runs matching only.
-- **1:N Search** opens with a group photo. Choose **Enroll** for an individual face or **Enroll all** for the whole group. Each entry gets a thumbnail and an automatic ID such as `Person 001`. **Rename** adds an optional display name. Choose another image and select **Search** beside any face or **Search all** to see each face’s closest candidate, similarity and match decision. Expand **Other candidates** to see up to ten results in total per face.
+- **1:N Search** opens with a group photo. Choose **Enroll** for an individual face or **Enroll all** for the whole group. Each entry gets a thumbnail and an automatic ID such as `Person 001`. **Rename** adds an optional display name. Choose another image and select **Search** beside any face or **Search all** to see each faceÃ¢â‚¬â„¢s closest candidate, similarity and match decision. Expand **Other candidates** to see up to ten results in total per face.
 
 **Enroll** and **Enroll all** skip a face if its similarity to an enrolled face is at least 70%. The demo shows the existing thumbnail, ID and similarity. Group enrollment also checks against faces already accepted from that photo. Skipped faces do not consume IDs. **Clear all** restarts numbering at `Person 001`.
 
@@ -302,11 +304,11 @@ Compare two photos:
 
 Each photo must contain exactly one face returned by detection. The example prints the feature length and analysis results; with a second photo it also prints similarity and the match decision. Similarity ranges from 0 to 1, and the default match threshold is 0.7.
 
-The [Python example](docs/examples.html#python-example) shows every step, including error handling and automatic release of SDK resources. Python calls the native SDK for inference; it does not require a Python ONNX Runtime package.
+The [Python example](docs/examples.html#python-example) shows every step, including error handling and automatic release of SDK resources. Python calls the native SDK for inference; all inference executes in native OpenVINO and requires no Python inference package.
 
 ## Web API
 
-The Flask server (`demo/web_api/web.py`) serves `demo/web_api/web.html` and calls the native SDK through `demo/python/qsv_facesdk.py`. Keep `demo/web_api` and `demo/python` side by side. They share the Python wrapper, license activation and image input helpers. The server finds these files relative to its own location.
+The Flask server (`demo/web_api/web.py`) serves the screen of the other demos, without 1:N Search, at `/` (`demo/web_api/screen.js` adds each tab's endpoint, request and response), and the API reference with a request tester (`demo/web_api/web.html`) at `/reference`. It calls the native SDK through `demo/python/qsv_facesdk.py`. Keep `demo/web_api` and `demo/python` side by side. They share the Python wrapper, license activation and image input helpers. The server finds these files relative to its own location.
 
 Double-click `Start_Web_API.cmd` for the REST API on port 8766. For the Python SDK examples and interactive demo, use `Start_Python_Demo.cmd` on port 8767. Both launchers use the same Python packages. The file `demo/web_api/requirements.txt` includes the pinned dependencies from `demo/python/requirements.txt`.
 
@@ -337,7 +339,7 @@ Both operations return JSON. Choose **Base64 (JSON)** or **File upload (multipar
 | POST endpoint | Required image fields | What it does |
 |---|---|---|
 | `/analyze_image` | `image` | Runs the selected checks on each face at least 100 pixels wide and 100 pixels high. |
-| `/compare_2_image` | `image1` and `image2` | Applies the same 100 × 100 pixel minimum to both photos and compares all remaining cross-image pairs. |
+| `/compare_2_image` | `image1` and `image2` | Applies the same 100 Ãƒâ€” 100 pixel minimum to both photos and compares all remaining cross-image pairs. |
 
 | Request content type | Images | Optional flags |
 |---|---|---|
@@ -631,7 +633,9 @@ The benchmark below times the probe sequence with the reference template already
 
 ## CPU benchmark results
 
-We measured Face SDK 1.1.0 (API 1) on an Intel Core i9-12900 using the protected x64 DLL from the Windows CPU product package. The test used one SDK handle with `inference_threads = 4` and one decoded 1024 × 1024 photo with a single face (`demo/web_api/samples/portrait/8.jpg`).
+These measurements precede the OpenVINO-only migration and must be repeated for the new runtime.
+
+We measured Face SDK (API 1) on an Intel Core i9-12900 using the protected x64 DLL from the Windows CPU product package. The test used one SDK handle with `inference_threads = 4` and one decoded 1024 Ãƒâ€” 1024 photo with a single face (`demo/web_api/samples/portrait/8.jpg`).
 
 Each operation ran 10 times to warm up, followed by 100 timed runs with tracing disabled. The median averages the two middle times. The p95 is the 95th time when sorted from fastest to slowest. The timings exclude initialization and image decoding. Face-specific operations reused the detection result.
 
