@@ -27,29 +27,6 @@ The four demos try `QSV_LICENSE_FILE` first and then the remembered path. If nei
 
 Use `--check-only` to verify dependencies without installing packages, activating or starting the demo. Browser launchers accept `--port NUMBER` and `--no-browser`. The latter requires an existing license and skips interactive prompts. Stop a browser server with Ctrl+C in its terminal.
 
-## Documentation
-
-Open **[docs/index.html](docs/index.html)** in a browser. The guide works offline and includes search, examples, and separate pages for each task.
-
-| Start here | What you will learn |
-|---|---|
-| [C# desktop demo](#run-the-c-desktop-demo) | Verify two photos or search a temporary face gallery. |
-| [Getting started](docs/index.html) | Requirements and the first steps to use the SDK. |
-| [Initialization and release](docs/lifecycle.html) | Start the SDK, reuse it across images, and release it safely. |
-| [Images and configuration](docs/images.html) | Load an image and choose the startup settings. |
-| [Face detection](docs/detection.html) | Find faces and understand the returned rectangle coordinates. |
-| [Recognition](docs/recognition.html) | Extract features and compare two faces. |
-| [Face analysis](docs/attributes.html) | Read attributes, age and gender estimates. |
-| [Quality](docs/quality.html) | Request and interpret quality scores. |
-| [Liveness and deepfake](docs/liveness.html) | Obtain the two scores and understand their direction. |
-| [Errors](docs/errors.html) | Check status codes and read error messages. |
-| [Parallel inference on Linux](#parallel-inference-on-linux) | Run independent calls on one handle in C++ or Python. |
-| [CPU benchmark results](#cpu-benchmark-results) | See single-face latency and two-face deepfake batching results. |
-| [Complete examples](docs/examples.html) | Copy and run C++ or Python integration programs. |
-| [Web API](docs/web-api.html) | Start the HTTP service or browser demo. |
-
-The [complete Markdown API reference](docs/API_REFERENCE.md) is also included. Editable Markdown sources are provided beside each HTML topic page.
-
 ## Install the CPU runtime
 
 Use Ubuntu 24.04 x86-64 for this build. The first installation needs internet access. The package contains the SDK, demos and encrypted models. The installer downloads [OpenVINO 2025.2.0](https://storage.openvinotoolkit.org/repositories/openvino/packages/2025.2/linux/) from Intel, including TBB and hwloc. It checks the archive against a pinned SHA-256 hash before extraction and removes the temporary downloads on exit.

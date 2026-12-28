@@ -37,7 +37,9 @@ Choose **CPU** for inference without a dedicated GPU. Choose **GPU** for a suppo
 | Platform | Inference | Setup and API guide | Download |
 |---|---|---|---|
 | Windows | CPU | [Windows CPU guide](README.Face%20SDK-Windows%28CPU%29.md) | [FaceSDK-Windows-CPU.zip](https://pub-184dbbb947d04a9b96276b235bfe193c.r2.dev/FaceSDK-Windows-CPU.zip) |
-| Windows | GPU | [Windows GPU guide](README.Face%20SDK-Windows%28GPU%29.md) | [FaceSDK-Windows-GPU-1.0.0.zip](https://pub-184dbbb947d04a9b96276b235bfe193c.r2.dev/FaceSDK-Windows-GPU-1.0.0.zip) |
+| Windows | GPU | [Windows GPU guide](README.Face%20SDK-Windows%28GPU%29.md) | [
+FaceSDK-Windows-GPU.zip](https://pub-184dbbb947d04a9b96276b235bfe193c.r2.dev/
+FaceSDK-Windows-GPU.zip) |
 | Linux | CPU | [Linux CPU guide](README.Face%20SDK-Linux%28CPU%29.md) | [FaceSDK-Linux-CPU.tar.xz](https://pub-184dbbb947d04a9b96276b235bfe193c.r2.dev/FaceSDK-Linux-CPU.tar.xz) |
 | Linux | GPU | [Linux GPU guide](README.Face%20SDK-Linux%28GPU%29.md) | [FaceSDK-Linux-GPU.tar.xz](https://pub-184dbbb947d04a9b96276b235bfe193c.r2.dev/FaceSDK-Linux-GPU.tar.xz) |
 

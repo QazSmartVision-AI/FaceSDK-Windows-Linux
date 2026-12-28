@@ -1,6 +1,6 @@
 # Face SDK-Windows(GPU)
 
-Version **1.0.0** uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
+Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
 
 Applications can call the C API from C/C++, use the Python wrapper, or send images to the supplied Flask HTTP service. A browser demo is available in Python and C++.
 
@@ -8,35 +8,37 @@ Detection returns a rectangle and five original-image landmark points for each f
 
 Each detected face includes a rectangle and five landmarks. Pass the complete result to template extraction, age and gender to reuse those points. When all five points are zero, extraction, age and gender repeat face detection. Exactly one detected box must have intersection over union (IoU) of at least 0.5 with the supplied rectangle. No match returns QSV_NO_FACE. Multiple matches return QSV_MULTIPLE_FACES. For liveness, quality, attributes and deepfake checks, pass the original detection result without adjusting the rectangle.
 
-**Upgrading from the previous detector.** Install the library and all eight model packages together. The recognition model still returns 512 floats. The new alignment can change templates and scores. Validate existing enrollments and thresholds on representative images before deployment.
+## Quick start
 
-## Documentation
+Extract the SDK to a writable folder. Open PowerShell there and run the following command once to install the GPU and Python runtimes. Then double-click a launcher.
 
-Open **[docs/index.html](docs/index.html)** in a browser. The guide works offline and includes search, examples, and separate pages for each task.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install_runtime.ps1
+```
 
-| Start here | What you will learn |
-|---|---|
-| [Getting started](docs/index.html) | Requirements and the first steps to use the SDK. |
-| [Initialization and release](docs/lifecycle.html) | Start the SDK, reuse it across images, and release it safely. |
-| [Images and configuration](docs/images.html) | Load an image and choose the startup settings. |
-| [Face detection](docs/detection.html) | Find faces and understand the returned rectangle coordinates. |
-| [Recognition](docs/recognition.html) | Extract features and compare two faces. |
-| [Face analysis](docs/attributes.html) | Read attributes, age and gender estimates. |
-| [Quality](docs/quality.html) | Request and interpret quality scores. |
-| [Liveness and deepfake](docs/liveness.html) | Obtain the two scores and understand their direction. |
-| [Errors](docs/errors.html) | Check status codes and read error messages. |
-| [Parallel inference on Windows](#parallel-inference-on-windows) | See which calls run tasks in parallel automatically. |
-| [GPU benchmark results](#gpu-benchmark-results) | Review per-operation and full-sequence latency. |
-| [Complete examples](docs/examples.html) | Copy and run C++ or Python integration programs. |
-| [Flask API and Gradio](docs/web-api.html) | Start the HTTP service or browser demo. |
+| Launcher | Opens |
+| --- | --- |
+| `Start_CPP_Demo.cmd` | C++ demo in your browser on port 8765 |
+| `Start_CSharp_Demo.cmd` | C# desktop demo (.NET Framework 4.8 and WebView2) |
+| `Start_Python_Demo.cmd` | Python demo in your browser on port 8767 |
+| `Start_Web_API.cmd` | Web API demo in your browser on port 8766 |
 
-The [complete Markdown API reference](docs/API_REFERENCE.md) is also included. Editable Markdown sources are provided beside each HTML topic page.
+The launcher checks the runtime and model files. For the lightweight package, allow up to 1.8 GB of downloads and 5 GB of free space. The launcher asks before downloading missing GPU dependencies. Inference requires an NVIDIA GPU with a CUDA 12.4 compatible driver. If the demo needs activation, copy the machine ID from the dialog and select your license file. All four demos remember the same license path.
+
+The Python browser demo and Web API share the portable Python installation in bin/demo-python. No system Python, pip setup or virtual environment is required. To stop a browser demo, press Ctrl+C in its console.
+
+The Python demo shares its interface with C++ and C#. Run `.\Start_Python_Demo.cmd -Activate` from the launcher folder to reopen activation.
+
+To check dependencies without installing anything or opening a demo, run a launcher with `-CheckOnly`, for example `.\Start_Web_API.cmd -CheckOnly`.
+
 
 ## Install the GPU runtime
 
+The launchers offer to run the installer automatically. For manual setup, follow the steps below.
+
 The lightweight package downloads 17 CUDA, cuDNN and ONNX Runtime DLLs separately to keep the SDK download smaller. Install them before running any SDK executable, including the machine ID command.
 
-1. Extract the complete package to a writable folder on Windows 10 or 11 x64. Allow 4 GB of free space after extraction and an internet connection for about 1.59 GB of downloads from `files.pythonhosted.org`.
+1. Extract the complete package to a writable folder on Windows 10 or 11 x64. Allow 5 GB of free space after extraction and an internet connection for about 1.8 GB of downloads from GitHub release assets and files.pythonhosted.org.
 2. Close running SDK applications and open PowerShell in the folder containing `install_runtime.ps1`.
 3. Run the following command. The execution policy option applies only to this process.
 
@@ -44,9 +46,9 @@ The lightweight package downloads 17 CUDA, cuDNN and ONNX Runtime DLLs separatel
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install_runtime.ps1
 ```
 
-The installer uses Windows PowerShell and `curl.exe`. It verifies each archive and DLL with SHA-256, installs the DLLs in `bin/`, and checks all runtime files and models. Wait for **Runtime and model checksums passed.** before proceeding to [License activation](#license-activation). Rerun the same command to repair missing or damaged DLLs. Valid files are reused.
+The installer uses Windows PowerShell, curl.exe and tar.exe. It verifies downloads with SHA-256, installs GPU DLLs in bin and sets up portable Python with Tcl/Tk and the demo packages in bin/demo-python. Wait for **Package checksums passed.** before continuing. Close the demos and rerun the installer to restore missing DLLs or repair Python import failures.
 
-Python and the system CUDA toolkit are optional for this installation. The target computer needs an NVIDIA GPU and a driver compatible with CUDA 12.4. Install the driver separately.
+You do not need to install Python or the CUDA toolkit separately. The target computer needs an NVIDIA GPU and a driver compatible with CUDA 12.4. Install the driver separately.
 
 **Offline installation.** Run the installer on a connected Windows computer, then copy the entire completed folder to the offline computer. To verify the copy without a license, run the following command there.
 
@@ -56,14 +58,40 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test_gpu.ps1 -CheckFil
 
 ## License activation
 
-Run the PowerShell commands in this guide from the `FaceSDK-Windows-GPU` folder containing `bin`, `models` and `test_gpu.ps1`.
+The SDK needs a license to run. Each license covers one SDK edition, one platform and one machine. For this package, select **Face SDK** and **Windows** and enter the **Machine ID** of the computer where you will run the SDK. You can copy this ID from the activation dialog in any demo before you have a license.
 
-Contact your SDK provider to obtain a license file. If your license is tied
-to a specific machine, run the following command from the SDK distribution
-directory on that machine and send the printed ID to your provider.
+The graphical demos offer a license dialog with **Copy** for the machine ID, **Browse** for the license file and **Activate** for validation. The remembered license path is shared by the Windows GPU demos.
+
+### Get a license
+
+1. On the computer where you plan to run the SDK, double-click `Start_CPP_Demo.cmd` or another [demo launcher](#quick-start). The C++, C#, Python and Web API demos show the activation dialog when they cannot find a valid license.
+2. Click **Copy** beside **Machine ID**. You can copy the ID before activation without running a command.
+3. Use the copied Machine ID to generate a free 30-day trial license or purchase a perpetual license.
+
+**Free 30-day trial (self-service)**
+
+1. Visit [lic.qazsmartvision.com](https://lic.qazsmartvision.com/). Register with your company name and work email, then sign in with the code sent to your inbox.
+2. Under **SDK**, select **Face SDK**.
+3. Under **Operating system**, select **Windows**.
+4. Paste the ID you copied from the activation dialog into **Machine ID**.
+5. Click **Generate trial license** and download the `.txt` file. You can use it directly without renaming it.
+
+**Perpetual license (paid).** For a longer term or a perpetual license, email [info@qazsmartvision.com](mailto:info@qazsmartvision.com). Include your company name, the Windows GPU edition, the Machine ID and the license term you need.
+
+### Activate a demo
+
+1. Save the license file on the same computer. Reopen the demo if you closed it.
+2. Click **Browse** and select the file. Leave **Remember this license path** checked to share the path across all four demos on your Windows account.
+3. Click **Activate**. Keep the file in place. The demos save only its path and validate the file each time they start.
+
+If a demo opens directly and you need to see the Machine ID or change the license, stop the Python demo if it is running and run `.\Start_Python_Demo.cmd -Activate` from the SDK folder in PowerShell.
+
+### Get the machine ID from PowerShell
+
+On the target computer, run the following command from the `FaceSDK-Windows-GPU` folder containing `bin`, `models` and `test_gpu.ps1`.
 
 ```powershell
-.\bin\qsv_demo.exe --machine-id
+.\bin\cpp\qsv_demo.exe --machine-id
 ```
 
 ### Get the machine ID in C
@@ -143,21 +171,21 @@ place. Initialization and processing reject missing or expired licenses.
 
 ### Use the demos or the Python binding
 
-The native and Python demos read the signed file from `QSV_LICENSE_FILE`. Set it in the PowerShell session you use to run the demos. Replace the example path with the full path to your license, then run the prebuilt self-test.
+The command-line examples read the signed file from `QSV_LICENSE_FILE`. Set it in the PowerShell session you use to run the demos. Replace the example path with the full path to your license, then run the prebuilt self-test.
 
 ```powershell
-$env:QSV_LICENSE_FILE="C:\path\to\customer.qsvl"
-.\bin\qsv_demo.exe --self-test
+$env:QSV_LICENSE_FILE="C:\path\to\customer.txt"
+.\bin\cpp\qsv_demo.exe --self-test
 ```
 
-To call the activation functions directly, first [create the Python environment](#run-the-python-example). Save the following example as `demo/python/activate.py` beside `qsv_facesdk.py` so Python can import the wrapper. Replace the license path with your own, then run `.\.venv\Scripts\python.exe demo\python\activate.py` from the package folder.
+To call the activation functions directly, first [install the demo runtime](#run-the-python-example). Save the following example as `demo/python/activate.py` beside `qsv_facesdk.py` so Python can import the wrapper. Replace the license path with your own, then run `.\bin\demo-python\python.exe demo\python\activate.py` from the package folder.
 
 ```python
 from pathlib import Path
 from qsv_facesdk import FaceSDK, qsv_activate_license, qsv_get_machine_id
 
 print(qsv_get_machine_id())
-qsv_activate_license(Path("C:/path/to/customer.qsvl").read_text(encoding="utf-8"))
+qsv_activate_license(Path("C:/path/to/customer.txt").read_text(encoding="utf-8"))
 with FaceSDK() as sdk:
     # Use sdk to process images.
     pass
@@ -167,7 +195,7 @@ with FaceSDK() as sdk:
 
 - Windows 10 or 11 x64. The Visual C++ runtime is included in bin. Keep the DLLs beside the demo executables. For your own application, deploy the runtime DLLs beside your executable or install the x64 Visual C++ Redistributable.
 - An NVIDIA GPU with a driver compatible with CUDA 12.4. Check the driver with `nvidia-smi`.
-- For Python, use 64-bit Python 3.10 or newer with `demo/python/requirements.txt`.
+- For Python examples, use the interpreter installed by install_runtime.ps1.
 - To compile the C++ examples, use Visual Studio 2022, CMake 3.20 or newer and OpenCV 4.11.0 x64 development files.
 - For the graphical demos, use a desktop session with a web browser.
 
@@ -187,73 +215,212 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\test_gpu.ps1 -Image "C
 ```text
 FaceSDK-Windows-GPU/
   README.md
-  install_runtime.ps1        Download and verify GPU dependencies
+  Start_CPP_Demo.cmd
+  Start_CSharp_Demo.cmd
+  Start_Python_Demo.cmd
+  Start_Web_API.cmd
+  install_runtime.ps1        Download and verify GPU and Python dependencies
   runtime-downloads.json     Pinned runtime downloads
-  runtime.sha256             Runtime and model checksums
+  runtime.sha256             SHA-256 checksums for shipped files
   test_gpu.ps1               Windows GPU verification
   THIRD_PARTY_NOTICES.md
   include/qsv_facesdk.h       Public C/C++ API
   lib/                       SDK import library
   models/                    SDK model files (.qsv)
   licenses/                  Third-party licenses
-  bin/                       SDK DLL, dependencies and compiled C++ demos
+  bin/                       SDK DLL and shared dependencies
+    cpp/                     C++ console and GUI demos
+    csharp/                  C# desktop demo and WebView2 libraries
   demo/cpp/                  C++ example source and CMake project
-  demo/python/               Python wrapper, examples and web demo
-  demo/web/                  Assets for the C++ browser demo
+  demo/csharp/               C# desktop demo source and build script
+  demo/python/               Python wrapper, examples and browser demo
+  demo/web_api/              Flask server and interactive Web API demo
+  demo/web/                  Shared interface for C++, C# and Python
   docs/index.html            Offline documentation entry page
 ```
 
 Copy the complete package to your computer. Do not rename model files or combine files from different releases. Leave the model path unset for normal use: the SDK finds the models in the package automatically.
 
-Run the following commands from the package folder. Before running a demo, set `QSV_LICENSE_FILE` to your signed license file as shown in [License activation](#license-activation).
+Run the following commands from the package folder. Before running a command-line example, set `QSV_LICENSE_FILE` to your signed license file as shown in [License activation](#license-activation).
+
+## Run the C# desktop demo
+
+The x64 C# desktop demo requires .NET Framework 4.8 and the Microsoft Edge WebView2 Runtime. Skip the build command if the executable is already present. The build script uses Visual Studio's installed WebView2 assemblies when available. Otherwise it uses the .NET SDK and restores NuGet packages. You can also open `demo/csharp/FaceDemo.csproj` in Visual Studio 2022 with .NET desktop development installed.
+
+Run these commands from the package directory after installing the SDK runtime. The C# demo prompts for a license when needed.
+
+```powershell
+.\demo\csharp\build.cmd
+.\bin\csharp\qsv_demo_csharp.exe
+```
+
+The demo loads the package's native DLL and models. It reuses `demo/web/index.html` in a desktop window. No Python process or HTTP server is required.
+
+### Try the C++, Python and C# demos
+
+Select **API Documentation â†—** in the header to open the offline SDK guide in your browser without clearing the gallery. Choose a sample or upload a photo. All three demos use the bundled photos in `demo/web_api/samples` and process them locally. Keep this folder with the demo. Only faces at least 100 pixels wide and 100 pixels high are included.
+
+- **Analyze Image** runs automatically. Attributes, liveness, deepfake and quality start enabled. Change the checkboxes to rerun the selected checks. Expand each face for details and landmarks.
+- **Compare Images** compares every face in the reference photo with every face in the second photo. The initial pair runs immediately. After you change either image, the demo waits three seconds for further changes. This tab runs matching only.
+- **1:N Search** opens with a group photo. Choose **Enroll** for an individual face or **Enroll all** for the whole group. Each entry gets a thumbnail and an automatic ID such as `Person 001`. **Rename** adds an optional display name. Choose another image and select **Search** beside any face or **Search all** to see each faceâ€™s closest candidate, similarity and match decision. Expand **Other candidates** to see up to ten results in total per face.
+
+**Enroll** and **Enroll all** skip a face if its similarity to an enrolled face is at least 70%. The demo shows the existing thumbnail, ID and similarity. Group enrollment also checks against faces already accepted from that photo. Skipped faces do not consume IDs. **Clear all** restarts numbering at `Person 001`.
+
+The match threshold is 0.70. A closest candidate below that threshold is labeled **No match**. Validate thresholds for your application. Use **Remove** to delete one entry or **Clear all** to empty the gallery. Enrollment stays in memory for the current tab or window only. Resetting, refreshing or closing it clears the gallery. Use photos you have permission to process.
 
 ## Run the Python example
 
-Create a Python environment and install the demo packages once:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -c "import struct; assert struct.calcsize('P') == 8, 'Install x64 Python and recreate the virtual environment'"
-.\.venv\Scripts\python.exe -m pip install -r demo\python\requirements.txt
-```
+Run install_runtime.ps1 once as described in [Quick start](#quick-start). Then open PowerShell in the SDK folder.
 
 Analyze one photo:
 
 ```powershell
-.\.venv\Scripts\python.exe demo\python\integration.py C:\path\to\face.jpg
+.\bin\demo-python\python.exe demo\python\integration.py C:\path\to\face.jpg
 ```
 
 Compare two photos:
 
 ```powershell
-.\.venv\Scripts\python.exe demo\python\integration.py C:\path\to\first.jpg C:\path\to\second.jpg
+.\bin\demo-python\python.exe demo\python\integration.py C:\path\to\first.jpg C:\path\to\second.jpg
 ```
 
 Each photo must contain exactly one face returned by detection. The example prints the feature length and analysis results; with a second photo it also prints similarity and the match decision. Similarity ranges from 0 to 1, and the default match threshold is 0.7.
 
 The [Python example](docs/examples.html#python-example) shows every step, including error handling and automatic release of SDK resources. Python calls the native SDK for inference; it does not require a Python ONNX Runtime package.
 
-## Run the browser demo
+## Web API
 
-For the Python Gradio interface:
+The Flask server (`demo/web_api/web.py`) serves the screen of the other demos, without 1:N Search, at `/` (`demo/web_api/screen.js` adds each tab's endpoint, request and response), and the API reference with a request tester (`demo/web_api/web.html`) at `/reference`. It calls the native SDK through `demo/python/qsv_facesdk.py`. Keep `demo/web_api` and `demo/python` side by side. They share the Python wrapper, license activation and image input helpers. The server finds these files relative to its own location.
 
-```powershell
-.\.venv\Scripts\python.exe demo\python\demo.py --gui
-```
+Double-click `Start_Web_API.cmd` for the REST API on port 8766. For the Python SDK examples and interactive demo, use `Start_Python_Demo.cmd` on port 8767. Both launchers use the same Python packages. The file `demo/web_api/requirements.txt` includes the pinned dependencies from `demo/python/requirements.txt`.
 
-This starts the Flask service at `http://127.0.0.1:8080` and opens the interface at `http://127.0.0.1:8765`. The addresses refer to your computer. The tabs are Face Recognition, Liveness & Deepfake, and Face Attributes.
+The local Web API demo accepts only `127.0.0.1` and `localhost` in the HTTP `Host` header. Use either name with the configured port. Other host names receive HTTP 400.
 
-Keep the terminal open. Press Ctrl+C to stop both services. Closing the browser tab does not stop them. Use `--no-browser` if you want to open the printed address yourself. See the [web demo guide](docs/web-api.html) for other ports and a separately running Flask service.
-
-The prebuilt C++ browser demo is also available and does not require Python:
+After the Python setup above, start the demo from the package root.
 
 ```powershell
-.\bin\qsv_demo_gui.exe
+.\bin\demo-python\python.exe .\demo\web_api\web.py
 ```
 
-Run one browser demo at a time on the default interface port, or choose different `--port` values.
+Open http://127.0.0.1:8766/ if the browser does not open automatically. Use `--port` to change the port or `--no-browser` to start without opening a tab. Press Ctrl+C to stop. This is a local evaluation server.
 
-By default, image processing stays on this computer. Flask and the C++ demo process image requests in memory. Gradio temporarily stores uploads and previews and periodically removes old cached files. If you configure a different Flask server with `--api-url`, images are sent to that server. The supplied web servers are demonstration applications.
+The Web API checks `QSV_LICENSE_FILE` first, then the path shared with the Windows GPU C++, C# and Python graphical demos. If neither license is valid, **Face SDK Activation** opens before the server starts. Click **Copy** to obtain the machine ID, then **Browse** to select a `.txt` file and **Activate** to validate it. **Cancel** exits without starting the server.
+
+**Remember this license path** saves only the path for your Windows account. To change it or test the dialog again, stop the server and run the following command. Clear the checkbox before successful activation to forget the shared path.
+
+```powershell
+.\bin\demo-python\python.exe .\demo\web_api\web.py --activate
+```
+
+The activation dialog uses Python's Tcl/Tk component. For unattended use, `--no-browser` skips both the dialog and browser and exits with an error if no valid license is available. Do not combine it with `--activate`. License selection is local and does not add an HTTP endpoint.
+
+### Choose a request format
+
+Both operations return JSON. Choose **Base64 (JSON)** or **File upload (multipart)** in the browser before running either operation. **Results** shows faces and scores. **Request** shows the selected fields and **Response** shows the returned JSON.
+
+| POST endpoint | Required image fields | What it does |
+|---|---|---|
+| `/analyze_image` | `image` | Runs the selected checks on each face at least 100 pixels wide and 100 pixels high. |
+| `/compare_2_image` | `image1` and `image2` | Applies the same 100 Ã— 100 pixel minimum to both photos and compares all remaining cross-image pairs. |
+
+| Request content type | Images | Optional flags |
+|---|---|---|
+| `application/json` (default in the demo) | Encode each complete image file as a plain Base64 string. Omit the `data:image/...;base64,` prefix and line breaks. | Use JSON Booleans such as `"quality": true`. Quoted strings and numbers are invalid. |
+| `multipart/form-data` | Send one binary file part per required image field. Let your HTTP client generate the boundary. | Send a separate text field per option, such as `quality=true`. Use `true` or `false`. |
+
+Use multipart for direct file uploads. JSON works well for clients that already exchange Base64 images. In JSON mode, **Copy JSON** includes the complete photos even though the preview abbreviates them. In multipart mode the preview lists file names, byte counts and flags. It omits the binary contents.
+
+Use JPG, PNG, WebP or BMP. Each file may contain up to **10 MiB** before Base64 encoding. The entire request, including encoding or multipart overhead, must fit in **30 MiB**. Use the exact field names above. Do not mix formats or repeat multipart fields.
+
+### Select analysis options
+
+All four flags default to `false`. Enable any combination. Both endpoints exclude faces under 100 pixels in either dimension before counting, analysis, template extraction and matching. The SDK skips disabled checks and omits their fields.
+
+| Flag | Additional result per face |
+|---|---|
+| `attribute` | Age, gender, glasses, facial hair, hair color and type, headwear, mask, expression and smile |
+| `liveness` | Liveness score from 0 to 1. Higher scores indicate stronger evidence of a live face. |
+| `deepfake` | Real-face score from 0 to 1. Higher scores indicate stronger evidence of a real face. |
+| `quality` | Overall quality and individual measurements including blur, exposure, pose and occlusion |
+
+### Send requests from PowerShell
+
+Keep the server running. In a second PowerShell window, set the address and replace the sample paths with your photos. Analysis needs only the first file.
+
+```powershell
+$base = 'http://127.0.0.1:8766'
+$first = 'C:\photos\first.jpg'
+$second = 'C:\photos\second.jpg'
+```
+
+**Analyze one photo using Base64 JSON**
+
+```powershell
+$body = @{
+    image = [Convert]::ToBase64String([IO.File]::ReadAllBytes($first))
+    attribute = $true
+    quality = $true
+} | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Post -Uri "$base/analyze_image" -ContentType 'application/json' -Body $body |
+    ConvertTo-Json -Depth 12
+```
+
+**Analyze the same photo using a direct file upload**
+
+```powershell
+curl.exe -sS "$base/analyze_image" -F "image=@$first" -F "attribute=true" -F "quality=true"
+```
+
+**Compare two photos using Base64 JSON**
+
+```powershell
+$body = @{
+    image1 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($first))
+    image2 = [Convert]::ToBase64String([IO.File]::ReadAllBytes($second))
+    liveness = $true
+    deepfake = $true
+} | ConvertTo-Json -Compress
+Invoke-RestMethod -Method Post -Uri "$base/compare_2_image" -ContentType 'application/json' -Body $body |
+    ConvertTo-Json -Depth 12
+```
+
+**Compare the same photos using direct file uploads**
+
+```powershell
+curl.exe -sS "$base/compare_2_image" -F "image1=@$first" -F "image2=@$second" -F "liveness=true" -F "deepfake=true"
+```
+
+With `curl.exe`, `-F` selects multipart and `@` reads the file contents. Without `@`, curl sends the path as text. The two examples for each operation use identical analysis options.
+
+### Read the response
+
+- `/analyze_image` returns `face_count` and `faces`. Each face includes `rect` (`x`, `y`, `width`, `height`), five `[x, y]` pairs in `landmarks` and any selected fields. Coordinates are pixels from the top left after applying image orientation.
+- `/compare_2_image` returns `image1` and `image2` in that same structure, plus `threshold` and `comparisons`. Each pair contains zero-based `face1` and `face2` indexes, a `similarity` score from 0 to 1, and `matched`. A score at or above the SDK threshold is a match. The browser labels faces starting at 1.
+- Two faces compared with three produce six pairs. If either photo has no faces, its `faces` array and the `comparisons` array are empty. The other photo retains its results.
+
+On failure, read `error` in the JSON response. HTTP 400 indicates invalid fields, flags or image data, including a file over 10 MiB. HTTP 413 indicates a request or multipart parser limit. HTTP 415 indicates an unsupported request content type. Native SDK errors include `status` and return HTTP 422 or 500.
+
+See the [Web API guide](docs/web-api.html) for sample responses and troubleshooting.
+
+## Run the C++ browser demo
+
+After installing the [GPU runtime](#install-the-gpu-runtime), double-click `bin\cpp\qsv_demo_gui.exe` in File Explorer. Python and PowerShell are optional for this demo.
+
+If the C++ demo finds a valid license through `QSV_LICENSE_FILE` or a previously saved path, it opens the browser directly. Otherwise, **Face SDK Activation** appears before the local server starts.
+
+1. If you need a license, click **Copy** beside **Machine ID** and follow [Get a license](#get-a-license). You can close the dialog with **Cancel** and return later.
+2. Click **Browse** and select your `.txt` file. You can also paste its full path.
+3. Leave **Remember this license path** checked to reuse it on this Windows account. Click **Activate**. If validation fails, select a different file and retry.
+
+The C++, C#, Python and Web API demos check the environment variable first. They share the saved path in `%LOCALAPPDATA%\QazSmartVision\FaceSDK\WindowsGPU\cpp-license-path.txt`. Keep the license file in place. To forget the selection, delete that text file. With `--no-browser`, the demo checks both paths and exits with an error if neither is valid. The console and Python command-line examples continue to use `QSV_LICENSE_FILE`.
+
+To start it from PowerShell, run the following command.
+
+```powershell
+.\bin\cpp\qsv_demo_gui.exe
+```
+
+The C++ browser demo uses port 8765 by default. Use `--port` to change it. Both demos process images locally in memory. Keep the terminal open while using a demo and press Ctrl+C to stop it.
 
 ## Build the C++ example
 
@@ -280,8 +447,8 @@ The executable is created in `demo/cpp/build/Release`. This builds the example a
 The existing command-line demos remain available:
 
 ```powershell
-.\bin\qsv_demo.exe C:\path\to\face.jpg
-.\.venv\Scripts\python.exe demo\python\demo.py C:\path\to\face.jpg
+.\bin\cpp\qsv_demo.exe C:\path\to\face.jpg
+.\bin\demo-python\python.exe demo\python\demo.py C:\path\to\face.jpg
 ```
 
 ## Integrate the API
@@ -308,7 +475,7 @@ The SDK reads BGR pixels directly during each call. Keep the input buffer valid 
 
 ### CUDA Graphs on Windows
 
-CUDA Graphs are enabled by default. The first use of each model allocates reusable GPU buffers and captures its execution. Reuse the SDK handle and warm up the operations you need before timing them. Graphs retain GPU memory and one persistent host worker per model used (up to 29 per handle), in addition to the parallel tasks listed below. Release the handle to free its resources. CUDA runtime libraries stay loaded until process exit to keep their internal function pointers valid.
+CUDA Graphs are enabled by default. The first use of each model allocates reusable GPU buffers and captures its execution. Reuse the SDK handle and warm up the operations you need before timing them. Graphs retain GPU memory and one persistent host worker per model used (up to 30 per handle), in addition to the parallel tasks listed below. Release the handle to free its resources. CUDA runtime libraries stay loaded until process exit to keep their internal function pointers valid.
 
 ### Parallel tasks
 
@@ -328,7 +495,7 @@ The [C++ example](demo/cpp/integration.cpp) and [Python example](demo/python/int
 
 | Operation | API call | Maximum additional parallel tasks |
 |---|---|---:|
-| Liveness | `qsv_process_liveness` | 6 |
+| Liveness | `qsv_process_liveness` | 7 |
 | Appearance attributes | `qsv_get_attribute` | 7 |
 | Face quality | `qsv_check_quality` | 5 |
 
@@ -481,21 +648,23 @@ with FaceSDK(threads=1) as sdk:
 
 ```powershell
 $env:PYTHONPATH = "$PWD\demo\python"
-.\.venv\Scripts\python.exe parallel.py "C:\photos\probe.jpg" "C:\photos\reference.jpg"
+.\bin\demo-python\python.exe parallel.py "C:\photos\probe.jpg" "C:\photos\reference.jpg"
 ```
 
 Running either example includes startup, license activation, image decoding and reference extraction.
 
-## API version
+## SDK integration
 
-This release uses **API 1**. All C functions and Python SDK operations use the `qsv_` prefix. The Python class is still named `FaceSDK`.
+All C functions and Python SDK operations use the `qsv_` prefix. The Python class is still named `FaceSDK`.
 
-Keep the header, library, Python wrapper and model folder from the same SDK package. Request quality separately through `qsv_check_quality`; feature extraction and attribute estimation return their own result data. The Python wrapper checks `qsv_get_api_version()` before making SDK calls.
+Keep the header, library, Python wrapper and model folder from the same SDK package. Request quality separately through `qsv_check_quality`; feature extraction and attribute estimation return their own result data.
 
 
 ## GPU benchmark results
 
-With the encrypted Face SDK 1.0.0 DLL (API 1), full-sequence latency was **48.05 ms at the median** and **50.26 ms at p95**. The test ran on Windows 11 x64 (build 22631) with an NVIDIA GeForce RTX 3070 (8 GiB, driver 536.99).
+> These measurements are from an earlier release. Benchmark the current SDK on your target hardware before planning capacity.
+
+With the encrypted Face SDK DLL, full-sequence latency was **48.05 ms at the median** and **50.26 ms at p95**. The test ran on Windows 11 x64 (build 22631) with an NVIDIA GeForce RTX 3070 (8 GiB, driver 536.99).
 
 | Operation | Median (ms) | p95 (ms) |
 |---|---:|---:|
@@ -510,14 +679,14 @@ With the encrypted Face SDK 1.0.0 DLL (API 1), full-sequence latency was **48.05
 | Similarity between two saved templates (CPU) | 0.0161 | 0.0242 |
 | **Full per-image sequence** | **48.05** | **50.26** |
 
-Each of two runs used one SDK handle and the same decoded 1024 × 1024 BGR image with one accepted face. Each operation and the full sequence had 10 warm-up calls followed by 100 timed calls per run, with tracing disabled. The table combines 200 measurements per row. The p95 is the 190th fastest call. Times include the Python binding and native SDK. Python overhead is significant for CPU similarity.
+Each of two runs used one SDK handle and the same decoded 1024 Ã— 1024 BGR image with one accepted face. Each operation and the full sequence had 10 warm-up calls followed by 100 timed calls per run, with tracing disabled. The table combines 200 measurements per row. The p95 is the 190th fastest call. Times include the Python binding and native SDK. Python overhead is significant for CPU similarity.
 
 The full sequence was timed directly. It detected the face, reused its landmarks for extraction and analysis, and compared the template with a saved reference from the same photo. The measurements exclude image decoding, license activation, initialization and first-use capture. They describe steady-state performance on this machine.
 
 To check **mean** per-face latency locally, set `QSV_LICENSE_FILE` and run the following command from the distribution folder. The demo excludes detection and does not report percentiles or full-sequence timing.
 
 ```powershell
-.\bin\qsv_demo.exe "C:\photos\face.jpg" --iterations 30
+.\bin\cpp\qsv_demo.exe "C:\photos\face.jpg" --iterations 30
 ```
 
 ## Troubleshooting
@@ -525,10 +694,15 @@ To check **mean** per-face latency locally, set `QSV_LICENSE_FILE` and run the f
 | Problem | What to check |
 |---|---|
 | SDK initialization fails | Read the error message. Check the GPU driver, CUDA libraries, package contents and model folder. |
-| Python reports a missing module | Use the intended virtual environment and install `demo/python/requirements.txt` in it. |
-| The Python wrapper rejects the library version | Use the library and wrapper from the same SDK release. |
+| Python reports a missing module | Close both demos and rerun install_runtime.ps1. |
 | No face is selected (`QSV_NO_FACE`) | Use an image with a visible face. Detection requires a box at least 48 pixels wide and 64 pixels high. It excludes boxes with more than 20% of their width or height outside the image. |
 | Several faces are selected (`QSV_MULTIPLE_FACES`) | Detect faces first and pass the rectangle of the person you want to process. |
 | A demo port is already in use | Stop the earlier demo, or choose a different port. |
 
-Recognition, quality and liveness scores describe SDK outputs, not guaranteed probabilities. Validate matching and acceptance thresholds with data from your application. The SDK does not impose a liveness or deepfake decision threshold. Both browser demo sliders start at 0.50 with decisions disabled.
+After upgrading, revalidate liveness and deepfake thresholds on representative samples.
+
+For deepfake checks, use the original image at a resolution of at least 256 Ã— 256 pixels. Cropping, resizing and compression can affect the score.
+
+Recognition, quality and liveness scores describe SDK outputs, not guaranteed probabilities. Validate matching and acceptance thresholds with data from your application. The SDK does not impose a liveness or deepfake decision threshold.
+
+In **Analyze Image**, the C++, C#, Python and Web API demos show **Live** when the liveness score is at least 0.50 and **Spoof** below 0.50. They show **Real** when the deepfake score is at least 0.50 and **Deepfake** below 0.50. The demos compare the raw score before rounding it for display.

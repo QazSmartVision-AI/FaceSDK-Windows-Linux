@@ -31,28 +31,6 @@ The Python demo shares its interface with C++ and C#. Run `.\Start_Python_Demo.c
 
 To check dependencies without installing anything or opening a demo, run a launcher with `-CheckOnly`, for example `.\Start_Web_API.cmd -CheckOnly`.
 
-## Documentation
-
-Open **[docs/index.html](docs/index.html)** in a browser. The guide works offline and includes search, examples, and separate pages for each task.
-
-| Start here | What you will learn |
-|---|---|
-| [Getting started](docs/index.html) | Requirements and the first steps to use the SDK. |
-| [Initialization and release](docs/lifecycle.html) | Start the SDK, reuse it across images, and release it safely. |
-| [Images and configuration](docs/images.html) | Load an image and choose the startup settings. |
-| [Face detection](docs/detection.html) | Find faces and understand the returned rectangle coordinates. |
-| [Recognition](docs/recognition.html) | Extract features and compare two faces. |
-| [Face analysis](docs/attributes.html) | Read attributes, age and gender estimates. |
-| [Quality](docs/quality.html) | Request and interpret quality scores. |
-| [Liveness and deepfake](docs/liveness.html) | Obtain the two scores and understand their direction. |
-| [Errors](docs/errors.html) | Check status codes and read error messages. |
-| [Parallel inference on Windows](#parallel-inference-on-windows) | Configure one handle and schedule independent operations. |
-| [CPU benchmark results](#cpu-benchmark-results) | Review individual operation timings, initialization time and test conditions. |
-| [Complete examples](docs/examples.html) | Copy and run C++ or Python integration programs. |
-| [Web API](docs/web-api.html) | Start the HTTP service or browser demo. |
-
-The [complete Markdown API reference](docs/API_REFERENCE.md) is also included. Editable Markdown sources are provided beside each HTML topic page.
-
 ## Install the CPU runtime
 
 The launchers check the runtime automatically. For manual setup, extract the complete ZIP, open 64-bit PowerShell in the extracted SDK folder and run the following command.
