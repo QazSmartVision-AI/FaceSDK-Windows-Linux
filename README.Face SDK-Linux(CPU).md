@@ -1,12 +1,14 @@
 # Face SDK-Linux(CPU)
 
-Version **1.1.0** uses **API 1**, the first public interface. Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
+Face SDK provides face detection, recognition feature extraction, similarity comparison, liveness and deepfake scoring, age and gender estimation, appearance attributes, and face quality assessment.
 
 Applications can call the C API from C/C++, use the Python wrapper, or send images to the supplied Flask HTTP service. The C# desktop demo calls the native library directly. Browser demos are available in Python and C++.
 
 Detection returns a rectangle and five original-image landmark points for each face. Use the header, compiled library and Python wrapper from the same SDK package. CPU and GPU recognition features are different and require separate enrollment.
 
 Detect once and pass the complete returned face result to extraction, age and gender. The CPU SDK uses the face rectangle and computes alignment internally. Rectangle-only inputs remain supported. Quality and attributes retain their own processing. Request quality separately.
+
+Link native applications against `libqsv_facesdk.so`. Relink applications built against an earlier versioned library filename before upgrading.
 
 ## Start a demo
 
@@ -19,7 +21,7 @@ Run a launcher from the package root, or double-click it and choose **Run in Ter
 | `./Start_Python_Demo.sh` | Python browser demo on port 8767 using the same interface as C++ |
 | `./Start_Web_API.sh` | Web API and request examples on port 8766 |
 
-Each launcher checks the CPU runtime. For a package without bundled runtime libraries, set `SDK_HOME` to the matching installation or accept the prompt to install under `~/.local/opt/qsv/facesdk-cpu/1.1.0`. The Python and Web API launchers look for the pinned packages in a local virtual environment, the per-user demo environment and the current Python environment. They ask before creating or updating a per-user environment. If Python includes `venv` without `ensurepip`, the launcher downloads a checksum-verified pip wheel into the demo environment. For manual setup, install `python3-venv`. Install `python3-tk` for the license dialog. If Tk is unavailable, Zenity provides a simpler file picker.
+Each launcher checks the CPU runtime. For a package without bundled runtime libraries, set `SDK_HOME` to the matching installation or accept the prompt to install under `~/.local/opt/qsv/facesdk-cpu`. The Python and Web API launchers look for the pinned packages in a local virtual environment, the per-user demo environment and the current Python environment. They ask before creating or updating a per-user environment. If Python includes `venv` without `ensurepip`, the launcher downloads a checksum-verified pip wheel into the demo environment. For manual setup, install `python3-venv`. Install `python3-tk` for the license dialog. If Tk is unavailable, Zenity provides a simpler file picker.
 
 The four demos try `QSV_LICENSE_FILE` first and then the remembered path. If neither works, **Face SDK Activation** opens. Copy the machine ID if needed, browse for a license file and choose **Activate**. After successful activation, all four demos automatically share the selected file path. Only the path is saved. To forget it, delete `QazSmartVision/FaceSDK/LinuxCPU/license-path.txt` under `XDG_CONFIG_HOME` (default `~/.config`). Use `--activate` to select a different file. **Cancel** exits the demo.
 
@@ -42,7 +44,7 @@ Open **[docs/index.html](docs/index.html)** in a browser. The guide works offlin
 | [Liveness and deepfake](docs/liveness.html) | Obtain the two scores and understand their direction. |
 | [Errors](docs/errors.html) | Check status codes and read error messages. |
 | [Parallel inference on Linux](#parallel-inference-on-linux) | Run independent calls on one handle in C++ or Python. |
-| [CPU benchmark results](#cpu-benchmark-results) | See median and p95 latency for each operation. |
+| [CPU benchmark results](#cpu-benchmark-results) | See single-face latency and two-face deepfake batching results. |
 | [Complete examples](docs/examples.html) | Copy and run C++ or Python integration programs. |
 | [Web API](docs/web-api.html) | Start the HTTP service or browser demo. |
 
@@ -50,7 +52,7 @@ The [complete Markdown API reference](docs/API_REFERENCE.md) is also included. E
 
 ## Install the CPU runtime
 
-Use Ubuntu 24.04 x86-64 for this build. The first installation needs internet access. The package contains the SDK, demos and encrypted models. The installer downloads [ONNX Runtime 1.23.2](https://github.com/microsoft/onnxruntime/releases/tag/v1.23.2) from Microsoft and [OpenVINO 2025.2.0](https://storage.openvinotoolkit.org/repositories/openvino/packages/2025.2/linux/) from Intel, including TBB and hwloc. It checks both archives against pinned SHA-256 hashes before extraction and removes the temporary downloads on exit.
+Use Ubuntu 24.04 x86-64 for this build. The first installation needs internet access. The package contains the SDK, demos and encrypted models. The installer downloads [OpenVINO 2025.2.0](https://storage.openvinotoolkit.org/repositories/openvino/packages/2025.2/linux/) from Intel, including TBB and hwloc. It checks the archive against a pinned SHA-256 hash before extraction and removes the temporary downloads on exit.
 
 From the extracted package directory, run
 
@@ -58,19 +60,19 @@ From the extracted package directory, run
 bash install_runtime.sh
 ```
 
-The default destination is `/opt/qsv/facesdk-cpu/1.1.0`. Writing there normally requires administrator approval. APT installs missing system dependencies, including OpenCV 4.6.0 and OpenSSL 3. The installer copies the native SDK, demos, web interface and models into the destination. It creates `runtime/` there with the downloaded libraries, notices and local copies of OpenCV core, image processing and image codecs, OpenSSL Crypto, libstdc++ and libgcc. Ubuntu manages the loader, glibc and indirect dependencies.
+The default destination is `/opt/qsv/facesdk-cpu`. Writing there normally requires administrator approval. APT installs missing system dependencies, including OpenCV 4.6.0 and OpenSSL 3. The installer copies the native SDK, demos, web interface and models into the destination. It creates `runtime/` there with the downloaded libraries, notices and local copies of OpenCV core, image processing and image codecs, OpenSSL Crypto, libstdc++ and libgcc. Ubuntu manages the loader, glibc and indirect dependencies.
 
 To use a directory under your own account, run this instead. APT may still require administrator approval.
 
 ```bash
-bash install_runtime.sh --prefix "$HOME/.local/opt/qsv/facesdk-cpu/1.1.0"
+bash install_runtime.sh --prefix "$HOME/.local/opt/qsv/facesdk-cpu"
 ```
 
-You can check the package and installation offline. The first command verifies the 13 shipped binary and model entries. The second verifies all 25 installed entries, the six local libraries in `system.sha256` and their dependencies. Neither check needs a license.
+You can check the package and installation offline. The first command verifies the 11 shipped binary and model entries. The second verifies all 19 installed entries, the six local libraries in `system.sha256` and their dependencies. Neither check needs a license.
 
 ```bash
 bash install_runtime.sh --check-only
-export SDK_HOME=/opt/qsv/facesdk-cpu/1.1.0
+export SDK_HOME=/opt/qsv/facesdk-cpu
 bash "$SDK_HOME/install_runtime.sh" --check-only
 ```
 
@@ -303,7 +305,7 @@ Compare two photos:
 
 Each photo must contain exactly one face returned by detection. The example prints the feature length and analysis results; with a second photo it also prints similarity and the match decision. Similarity ranges from 0 to 1, and the default match threshold is 0.7.
 
-The [Python example](docs/examples.html#python-example) shows every step, including error handling and automatic release of SDK resources. Python calls the native SDK for inference; it does not require a Python ONNX Runtime package.
+The [Python example](docs/examples.html#python-example) shows every step, including error handling and automatic release of SDK resources. Python calls the native SDK for inference; inference runs through the bundled OpenVINO CPU libraries.
 
 ## Run the browser demo
 
@@ -499,31 +501,42 @@ g++ -std=c++17 -O2 -pthread -Iinclude -Idemo/cpp $(pkg-config --cflags opencv4) 
 ./parallel /path/to/probe.jpg /path/to/reference.jpg
 ```
 
+For multiple faces from one image, call `qsv_process_deepfake_batch` in C or `sdk.qsv_process_deepfake_batch(image, faces)` in Python. The batch returns scores in face order and evaluates the full image only once.
+
 The [CPU benchmark](#cpu-benchmark-results) reports individual operation times using a decoded image and a reference template in memory. Running the program above also includes startup, license activation, image decoding and reference extraction.
 
-## API version
+## SDK compatibility
 
-This release uses **API 1**. All C functions and Python SDK operations use the `qsv_` prefix. The Python class is still named `FaceSDK`.
+All C functions and Python SDK operations use the `qsv_` prefix. The Python class is still named `FaceSDK`.
 
 Keep the header, library, Python wrapper and model folder from the same SDK package. Request quality separately through `qsv_check_quality`; feature extraction and attribute estimation return their own result data. The Python wrapper checks `qsv_get_api_version()` before making SDK calls.
 
 ## CPU benchmark results
 
-Face SDK 1.1.0 (API 1) ran on an AMD Ryzen 7 5800X with Ubuntu 24.04.2 LTS and OpenCV 4.6. The benchmark used one decoded 1024 × 1024 photo with one detected face, one SDK handle and `inference_threads = 4`. Each row reports native C API wall-clock time for 100 runs after 10 warm-up runs, with tracing disabled. The p95 is the 95th time when the 100 measurements are sorted from fastest to slowest.
+Measured with the shipped Face SDK Linux CPU library and the locally installed OpenVINO 2025.2.0 runtime. The test machine used an AMD Ryzen 7 5800X, Ubuntu 24.04.2 LTS and OpenCV 4.6. The benchmark used one SDK handle with `inference_threads = 4`. SDK initialization took **5.65 s** in this run.
+
+**Single-face inference.** The input was the bundled `portrait/2.jpg` (1040 × 1366). The table reports native C API wall-clock time for 100 calls per operation after 10 warm-up calls. Template similarity used 10,000 timed calls after 100 warm-up calls. Inference timings exclude image decoding, license activation and SDK initialization.
 
 | Operation | Median (ms) | p95 (ms) |
 |---|---:|---:|
-| Face detection with five landmarks | 11.25 | 13.50 |
-| Template extraction using the detected face | 28.94 | 31.76 |
-| Liveness detection | 128.44 | 132.65 |
-| Deepfake detection | 553.34 | 570.32 |
-| Appearance attributes | 18.29 | 21.89 |
-| Face quality | 8.43 | 9.31 |
-| Age estimation | 12.57 | 14.05 |
-| Gender estimation | 9.17 | 10.61 |
-| Similarity between two saved templates (CPU) | 0.00058 | 0.00059 |
+| Face detection with five landmarks | 8.38 | 9.72 |
+| Template extraction using the detected face | 29.37 | 34.10 |
+| Liveness detection | 418.35 | 425.09 |
+| Deepfake detection | 490.42 | 501.95 |
+| Appearance attributes | 42.62 | 42.84 |
+| Face quality | 10.64 | 11.12 |
+| Age estimation | 12.86 | 13.08 |
+| Gender estimation | 9.32 | 9.43 |
+| Template similarity (10,000 calls) | 0.00043 | 0.00043 |
 
-Operation timings exclude image decoding, license activation and initialization.
+**Two-face deepfake.** The input was the bundled `groupA/3.jpg` (1536 × 1024). Each method ran 20 times after five warm-up runs, with the order alternating between trials. Timings are per image.
+
+| Method | Median (ms) | p95 (ms) |
+|---|---:|---:|
+| Two separate deepfake calls | 957.68 | 964.74 |
+| One deepfake batch | 504.81 | 522.65 |
+
+The batch reduced median latency by **47%** on this image. Both methods returned identical scores for each face.
 
 ## Troubleshooting
 
