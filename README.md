@@ -9,8 +9,7 @@ Run deepfake detection, face quality checks and attribute analysis locally on a 
 
 ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 ![Linux x86-64](https://img.shields.io/badge/Linux-x86--64-24292F?logo=linux&logoColor=white)
-![SDK 1.0.0](https://img.shields.io/badge/SDK-1.0.0-blue)
-![API 1](https://img.shields.io/badge/API-1-success)
+
 
 [Downloads and guides](#downloads-and-guides) · [Getting started](#getting-started) · [Get a license](#get-a-license) · [Windows](#windows) · [Linux](#linux)
 
